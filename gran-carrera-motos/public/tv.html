@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gran Carrera Navideña de Motos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #061433; cursor: none; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  #sound { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(4,10,30,.82); cursor: pointer; z-index: 5; }
+  #sound div { font: 5vh 'Lilita One', sans-serif; color: #fff; background: #c8102e; border: .6vh solid #ffd34d; border-radius: 3vh; padding: 3vh 5vw; text-align: center; box-shadow: 0 0 6vh rgba(255,211,77,.5); }
+  #sound small { display: block; font: 2.2vh 'Baloo 2', sans-serif; margin-top: 1vh; }
+  #off { position: fixed; left: 1vw; bottom: 1vh; background: #c8102e; color: #fff; font: 2vh 'Baloo 2', sans-serif; padding: .5vh 1vw; border-radius: 1vh; display: none; z-index: 6; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="sound"><div>🔔 TOCA PARA EMPEZAR<small>Pantalla completa y música</small></div></div>
+<div id="off">Sin conexión con el servidor…</div>
+<script src="/socket.io/socket.io.js"></script>
+<script type="module" src="/tv.js"></script>
+</body>
+</html>
