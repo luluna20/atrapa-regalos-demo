@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gran Carrera Navideña | Administración</title>
+<style>
+:root{--bg:#07182a;--panel:#102b43;--gold:#ffd166;--red:#d94343;--green:#2d9b69;--muted:#a9bfd0}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial;background:radial-gradient(circle at top,#174365,#061321 65%);color:#fff;min-height:100vh}
+main{max-width:900px;margin:auto;padding:24px 16px 50px}.brand{text-align:center;margin-bottom:22px}.brand .emoji{font-size:38px}.brand h1{margin:4px 0;color:var(--gold);font-size:clamp(24px,5vw,38px)}.brand p{margin:0;color:#c6d8e5}
+.step{display:flex;gap:8px;justify-content:center;margin:20px 0 26px}.pill{border:1px solid #44647d;border-radius:30px;padding:8px 14px;color:#9fb5c6;font-size:14px}.pill.active{background:var(--gold);color:#182536;border-color:var(--gold);font-weight:800}
+.panel{background:rgba(16,43,67,.94);border:1px solid #34536b;border-radius:20px;padding:22px;box-shadow:0 15px 45px #0005}.panel h2{margin-top:0}.hint{color:var(--muted);font-size:14px;line-height:1.5}
+label{display:block;font-weight:700;margin:12px 0 6px}input[type=text]{width:100%;padding:13px;border-radius:10px;border:1px solid #5d7890;background:#071a2b;color:white;font-size:16px}
+button,.filebtn{border:0;border-radius:12px;padding:13px 17px;font-weight:800;font-size:15px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.primary{background:var(--gold);color:#19283a}.secondary{background:#244b68;color:white;border:1px solid #5a7890}.danger{background:#7f3038;color:white}.green{background:var(--green);color:white}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.cameraBox{display:none;margin-top:15px;background:#061321;padding:12px;border-radius:14px}.cameraBox video{width:100%;max-height:340px;object-fit:cover;border-radius:10px;background:#000}.cameraBox canvas{display:none}
+#players{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:20px}.player{background:#0a2033;border:1px solid #34536b;border-radius:14px;padding:10px;text-align:center}.player img{width:100%;height:130px;object-fit:cover;border-radius:10px;background:#233c50}.player strong{display:block;margin:7px 0;overflow-wrap:anywhere}.player button{padding:7px 10px;font-size:12px}
+.hidden{display:none!important}.choice{display:flex;align-items:center;gap:12px;padding:10px;border:1px solid #45657d;border-radius:12px;margin:9px 0;background:#0a2033;cursor:pointer}.choice img{width:56px;height:56px;object-fit:cover;border-radius:50%}.choice input{width:20px;height:20px}.warning{background:#513b1c;border:1px solid #9c7836;padding:12px;border-radius:12px;color:#ffe4a3;font-size:14px}
+footer{text-align:center;color:#8ea7ba;font-size:12px;margin-top:24px}
+</style></head>
+<body><main>
+<header class="brand"><div class="emoji">🎄🏍️❄️</div><h1>Gran Carrera Navideña</h1><p>Panel privado del organizador</p></header>
+<div class="step"><span class="pill active" id="s1">1. Jugadores</span><span class="pill" id="s2">2. Selección secreta</span><span class="pill" id="s3">3. Carrera</span></div>
+
+<section class="panel" id="stage1">
+<h2>📸 Registrar jugadores</h2>
+<p class="hint">Esta pantalla es únicamente para el jefe. Registra el nombre y toma una foto de cada trabajador. Los jugadores no necesitan tocar nada.</p>
+<label for="playerName">Nombre del jugador</label><input id="playerName" type="text" maxlength="35" placeholder="Ej. Carlos">
+<div class="actions"><button class="primary" id="openCamera">📷 Abrir cámara</button><label class="filebtn secondary" for="fileInput">🖼️ Subir foto</label><input id="fileInput" type="file" accept="image/*" hidden></div>
+<div class="cameraBox" id="cameraBox"><video id="video" autoplay playsinline></video><canvas id="canvas"></canvas><div class="actions"><button class="green" id="takePhoto">Tomar foto</button><button class="secondary" id="closeCamera">Cerrar cámara</button></div></div>
+<p class="hint" id="photoStatus">Primero escribe el nombre y luego toma la foto o selecciona una imagen.</p>
+<div class="actions"><button class="primary" id="addPlayer" disabled>＋ Agregar jugador</button></div>
+<div class="hint" id="count">0 de 15 jugadores registrados</div>
+<div id="players"></div>
+<div class="actions"><button class="primary" id="nextStage" disabled>Siguiente: selección secreta →</button></div>
+</section>
+
+<section class="panel hidden" id="stage2">
+<h2>🔒 Selección secreta</h2>
+<p class="hint">Selecciona a la persona que no podrá ganar. Esta elección es privada y no aparecerá en la pantalla del televisor.</p>
+<div class="warning">La persona seleccionada queda excluida del sorteo final. No se anuncia durante la carrera.</div>
+<div id="excludeList"></div>
+<div class="actions"><button class="secondary" id="backStage">← Volver a jugadores</button><button class="primary" id="confirmSecret" disabled>Confirmar y continuar →</button></div>
+</section>
+
+<section class="panel hidden" id="stage3">
+<h2>🏁 Todo listo</h2>
+<p class="hint">El registro y la selección secreta están listos. Abre la pantalla del televisor en este dispositivo para probar la carrera.</p>
+<div class="warning">Importante: esta versión guarda los datos en este navegador. Para que el celular del jefe y el televisor se comuniquen desde dispositivos distintos, hace falta conectar una base de datos en línea. GitHub Pages por sí solo no sincroniza los dispositivos.</div>
+<div class="actions"><button class="secondary" id="backSecret">← Volver</button><button class="primary" id="openTV">Abrir pantalla del televisor 🏍️</button></div>
+<p class="hint">En la pantalla del televisor no se mostrará el panel de administración ni la persona excluida.</p>
+</section>
+<footer>Modo de demostración · Para usar la cámara, abre el sitio mediante HTTPS (por ejemplo, GitHub Pages).</footer>
+</main>
+<script>
+const KEY='granCarreraNavidad_v2';
+let players=[], photoData=null, stream=null, excludedId=null;
+const $=id=>document.getElementById(id);
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'{}');players=d.players||[];excludedId=d.excludedId||null}catch{} render()}
+function save(){localStorage.setItem(KEY,JSON.stringify({players,excludedId}))}
+function render(){
+ $('players').innerHTML='';
+ players.forEach(p=>{const el=document.createElement('div');el.className='player';el.innerHTML=`<img src="${p.photo}" alt=""><strong></strong><button class="danger">Quitar</button>`;el.querySelector('strong').textContent=p.name;el.querySelector('button').onclick=()=>{players=players.filter(x=>x.id!==p.id);if(excludedId===p.id)excludedId=null;save();render()};$('players').append(el)});
+ $('count').textContent=`${players.length} de 15 jugadores registrados`;
+ $('nextStage').disabled=players.length<2;
+ $('addPlayer').disabled=!(photoData && $('playerName').value.trim())||players.length>=15;
+}
+$('playerName').addEventListener('input',render);
+$('openCamera').onclick=async()=>{
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});$('video').srcObject=stream;$('cameraBox').style.display='block';$('photoStatus').textContent='Cámara abierta. Pulsa “Tomar foto”.'}
+ catch(e){$('photoStatus').textContent='No se pudo abrir la cámara. Revisa el permiso del navegador o usa “Subir foto”.'}
+};
+function stopCamera(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$('cameraBox').style.display='none'}
+$('closeCamera').onclick=stopCamera;
+$('takePhoto').onclick=()=>{const v=$('video'),c=$('canvas');if(!v.videoWidth)return; c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);photoData=c.toDataURL('image/jpeg',.82);$('photoStatus').textContent='¡Foto lista! Ahora pulsa “Agregar jugador”.';stopCamera();render()};
+$('fileInput').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{photoData=r.result;$('photoStatus').textContent='Imagen cargada. Pulsa “Agregar jugador”.';render()};r.readAsDataURL(f);e.target.value=''};
+$('addPlayer').onclick=()=>{const name=$('playerName').value.trim();if(!name||!photoData||players.length>=15)return;players.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()),name,photo:photoData});photoData=null;$('playerName').value='';$('photoStatus').textContent='Jugador agregado. Puedes registrar al siguiente.';render();save()};
+function show(n){[1,2,3].forEach(i=>{$('stage'+i).classList.toggle('hidden',i!==n);$('s'+i).classList.toggle('active',i===n)})}
+$('nextStage').onclick=()=>{if(players.length<2)return;buildExclude();show(2)};
+function buildExclude(){$('excludeList').innerHTML='';$('confirmSecret').disabled=true;players.forEach(p=>{const l=document.createElement('label');l.className='choice';l.innerHTML=`<input type="radio" name="exclude" value="${p.id}"><img src="${p.photo}" alt=""><span></span>`;l.querySelector('span').textContent=p.name;l.querySelector('input').checked=excludedId===p.id;l.querySelector('input').onchange=()=>{$('confirmSecret').disabled=false};$('excludeList').append(l)});if(excludedId)$('confirmSecret').disabled=false}
+$('backStage').onclick=()=>show(1);
+$('confirmSecret').onclick=()=>{const selected=document.querySelector('input[name="exclude"]:checked');if(!selected)return;excludedId=selected.value;save();show(3)};
+$('backSecret').onclick=()=>show(2);
+$('openTV').onclick=()=>window.open('tv.html','_blank');
+window.addEventListener('beforeunload',stopCamera);load();
+</script></body></html>
